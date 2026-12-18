@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -6,12 +8,18 @@ from analyzer import analyze
 MAX_PDF_BYTES = 5 * 1024 * 1024  # 5 MB
 MAX_JD_CHARS = 8000
 
+# Local dev origins, plus any deployed frontend URLs from the ALLOWED_ORIGINS env var
+# (comma-separated, no trailing slash), e.g. https://my-app.vercel.app
+ORIGINS = ["http://localhost:5173", "http://localhost:3000"] + [
+    o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()
+]
+
 app = FastAPI(title="Resume and JD Analyzer")
 
 # lets the React dev server call this API from the browser
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
+    allow_origins=ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
